@@ -13,10 +13,10 @@ export function Navigation() {
 
   const handleLogout = async () => {
     setLogoutError('');
+    navigate('/', { replace: true });
     try {
       await logout();
       setOpen(false);
-      navigate('/', { replace: true });
     } catch (error) {
       setLogoutError(error.message || 'Unable to log out. Please try again.');
     }

@@ -64,10 +64,21 @@ npm run start:server     # server without watch mode
 npm run seed             # deterministic, idempotent seed
 npm run check:server     # load all Mongoose models
 npm run build:client     # build the client workspace
+npm run test:integration # replica-set API/database tests
+npm run test:e2e         # Playwright Chromium tests
+npm run test:e2e:ui      # Playwright UI mode
+npm run test:e2e:report  # open HTML report
 ```
 
 The client includes role-aware home/navigation, marketplace, artwork detail,
 authentication, customer, artist, event-lister, and admin dashboards.
+
+## Automated testing
+
+The test suite uses a dedicated MongoDB Memory Server replica set and
+Playwright Chromium. It does not connect to production Atlas or real
+Cloudinary. See [docs/TESTING.md](docs/TESTING.md) for setup, test accounts,
+commands, reports, and CI behavior.
 
 ## Seed accounts
 

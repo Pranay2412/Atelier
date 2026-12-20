@@ -81,8 +81,6 @@ const transactionSchema = new mongoose.Schema(
       type: String,
       trim: true,
       maxlength: 200,
-      unique: true,
-      sparse: true,
     },
     mockOutcome: {
       type: String,
@@ -135,5 +133,12 @@ transactionSchema.index({ buyer: 1, status: 1, createdAt: -1 });
 transactionSchema.index({ artist: 1, status: 1, createdAt: -1 });
 transactionSchema.index({ providerPaymentId: 1 }, { unique: true, sparse: true });
 transactionSchema.index({ type: 1, status: 1, createdAt: -1 });
+transactionSchema.index(
+  { buyer: 1, idempotencyKey: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { idempotencyKey: { $type: 'string' } },
+  },
+);
 
 export default mongoose.model('Transaction', transactionSchema);

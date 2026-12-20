@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Link,
   Navigate,
@@ -31,11 +31,17 @@ export function LoginPage() {
   const [form, setForm] = useState({ email: '', password: '' });
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const submittedRef = useRef(false);
 
-  if (user) return <Navigate to="/" replace />;
+  useEffect(() => {
+    if (user && !submittedRef.current) {
+      navigate('/', { replace: true });
+    }
+  }, [user, navigate]);
 
   const submit = async (event) => {
     event.preventDefault();
+    submittedRef.current = true;
     setError('');
     setSubmitting(true);
     try {
@@ -113,11 +119,17 @@ export function RegisterPage() {
   });
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const submittedRef = useRef(false);
 
-  if (user) return <Navigate to="/" replace />;
+  useEffect(() => {
+    if (user && !submittedRef.current) {
+      navigate('/', { replace: true });
+    }
+  }, [user, navigate]);
 
   const submit = async (event) => {
     event.preventDefault();
+    submittedRef.current = true;
     setError('');
     setSubmitting(true);
     try {

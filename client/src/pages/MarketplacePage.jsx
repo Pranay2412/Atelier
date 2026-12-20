@@ -139,7 +139,9 @@ export function MarketplacePage() {
               <button
                 type="button"
                 disabled={result.pagination.page <= 1}
-                onClick={() => changePage(result.pagination.page - 1)}
+                onClick={() =>
+                  changePage(Number(result.pagination.page) - 1)
+                }
               >
                 Previous
               </button>
@@ -149,7 +151,9 @@ export function MarketplacePage() {
               <button
                 type="button"
                 disabled={result.pagination.page >= result.pagination.pages}
-                onClick={() => changePage(result.pagination.page + 1)}
+                onClick={() =>
+                  changePage(Number(result.pagination.page) + 1)
+                }
               >
                 Next
               </button>
