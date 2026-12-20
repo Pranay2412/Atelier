@@ -197,60 +197,14 @@ export function ArtistDashboard() {
         />
       ) : null}
 
-      <div className="studio-section" id="artworks">
+      <section className="studio-section" id="artworks">
         <div className="section-heading">
           <div>
             <p className="eyebrow">Your collection</p>
             <h2>Artwork management</h2>
           </div>
-
-          {profileData?.profile.status === 'approved' ? (
-            <section className="studio-section" id="wallet">
-              <div className="section-heading"><div><p className="eyebrow">Artist wallet</p><h2>Available balance</h2></div></div>
-              {wallet ? (
-                <div className="stats-grid">
-                  <article><span>Available</span><strong>{formatPrice(wallet.availableBalancePaise)}</strong></article>
-                  <article><span>Reserved</span><strong>{formatPrice(wallet.reservedBalancePaise)}</strong></article>
-                  <article><span>Total earnings</span><strong>{formatPrice(wallet.totalEarningsPaise)}</strong></article>
-                  <article><span>Completed payouts</span><strong>{formatPrice(wallet.completedPayoutPaise)}</strong></article>
-                </div>
-              ) : null}
-              <div className="artwork-form">
-                <label><span>Payout amount (₹)</span><input type="number" min="0.01" step="0.01" value={payoutAmount} onChange={(event) => setPayoutAmount(event.target.value)} /></label>
-                <button className="primary-button" onClick={requestPayout}>Request simulated payout</button>
-                {payoutError ? <p className="form-error">{payoutError}</p> : null}
-                {payoutSuccess ? <p className="upload-success">{payoutSuccess}</p> : null}
-              </div>
-              <h3>Recent sales</h3>
-              {walletTransactions.length ? <div className="studio-list">{walletTransactions.map((item) => <article className="studio-row" key={item._id}><div><p className="eyebrow">{item.status}</p><h3>{item.artwork?.title}</h3><p>{formatPrice(item.artistPayoutPaise)}</p></div></article>)}</div> : <EmptyState title="No sales" message="Successful artwork purchases appear here." />}
-              <h3>Payout history</h3>
-              {payouts.length ? <div className="studio-list">{payouts.map((item) => <article className="studio-row" key={item._id}><div><p className="eyebrow">{item.status}</p><h3>{formatPrice(item.amountPaise)}</h3><p>{new Date(item.createdAt).toLocaleDateString()}</p></div></article>)}</div> : <EmptyState title="No payout requests" message="Submit a payout request above." />}
-            </section>
-          ) : null}
-
-          {profileData?.profile.status === 'approved' ? (
-            <section className="studio-section" id="exhibitions">
-              <div className="section-heading"><div><p className="eyebrow">Discover</p><h2>Open exhibitions</h2></div></div>
-              {exhibitions.length ? <div className="exhibition-grid">{exhibitions.map((item) => <article className="exhibition-card" key={item._id}><h3>{item.title}</h3><p>{item.venue.city} · {item.exhibitionType}</p><p>Deadline: {new Date(item.applicationDeadline).toLocaleDateString()}</p><button className="text-button" onClick={() => { setSelectedExhibition(item); setSelectedArtworks([]); }}>Apply</button></article>)}</div> : <EmptyState title="No open exhibitions" message="Check back soon." />}
-            </section>
-          ) : null}
-
-          {selectedExhibition ? (
-            <section className="artwork-form">
-              <h2>Apply to {selectedExhibition.title}</h2>
-              {applyError ? <p className="form-error">{applyError}</p> : null}
-              {artworks
-                .filter((artwork) => artwork.status === 'available')
-                .map((artwork) => <label key={artwork._id}><input type="checkbox" checked={selectedArtworks.includes(artwork._id)} onChange={(e) => setSelectedArtworks(e.target.checked ? [...selectedArtworks, artwork._id] : selectedArtworks.filter((id) => id !== artwork._id))} /> {artwork.title}</label>)}
-              <button className="primary-button" disabled={!selectedArtworks.length} onClick={apply}>Submit application</button>
-            </section>
-          ) : null}
-
-          <section className="studio-section" id="applications">
-            <div className="section-heading"><div><p className="eyebrow">Your applications</p><h2>Application status</h2></div></div>
-            {participations.length ? <div className="studio-list">{participations.map((item) => <article className="studio-row" key={item._id}><div><p className="eyebrow">{item.status}</p><h3>{item.exhibition?.title}</h3><p>{item.artworks?.map((art) => art.title).join(', ')}</p></div></article>)}</div> : <EmptyState title="No applications" message="Apply to an exhibition to see your status here." />}
-          </section>
         </div>
+
         {profileData?.profile.status !== 'approved' ? (
           <EmptyState
             title="Artwork publishing is locked"
@@ -285,7 +239,167 @@ export function ArtistDashboard() {
             ))}
           </div>
         )}
-      </div>
+      </section>
+
+      {profileData?.profile.status === 'approved' ? (
+        <section className="studio-section" id="wallet">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">Artist wallet</p>
+              <h2>Available balance</h2>
+            </div>
+          </div>
+          {wallet ? (
+            <div className="stats-grid">
+              <article><span>Available</span><strong>{formatPrice(wallet.availableBalancePaise)}</strong></article>
+              <article><span>Reserved</span><strong>{formatPrice(wallet.reservedBalancePaise)}</strong></article>
+              <article><span>Total earnings</span><strong>{formatPrice(wallet.totalEarningsPaise)}</strong></article>
+              <article><span>Completed payouts</span><strong>{formatPrice(wallet.completedPayoutPaise)}</strong></article>
+            </div>
+          ) : null}
+          <div className="artwork-form">
+            <label>
+              <span>Payout amount (₹)</span>
+              <input
+                type="number"
+                min="0.01"
+                step="0.01"
+                value={payoutAmount}
+                onChange={(event) => setPayoutAmount(event.target.value)}
+              />
+            </label>
+            <button className="primary-button" onClick={requestPayout}>
+              Request simulated payout
+            </button>
+            {payoutError ? <p className="form-error">{payoutError}</p> : null}
+            {payoutSuccess ? <p className="upload-success">{payoutSuccess}</p> : null}
+          </div>
+          <h3>Recent sales</h3>
+          {walletTransactions.length ? (
+            <div className="studio-list">
+              {walletTransactions.map((item) => (
+                <article className="studio-row" key={item._id}>
+                  <div>
+                    <p className="eyebrow">{item.status}</p>
+                    <h3>{item.artwork?.title}</h3>
+                    <p>{formatPrice(item.artistPayoutPaise)}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <EmptyState title="No sales" message="Successful artwork purchases appear here." />
+          )}
+          <h3>Payout history</h3>
+          {payouts.length ? (
+            <div className="studio-list">
+              {payouts.map((item) => (
+                <article className="studio-row" key={item._id}>
+                  <div>
+                    <p className="eyebrow">{item.status}</p>
+                    <h3>{formatPrice(item.amountPaise)}</h3>
+                    <p>{new Date(item.createdAt).toLocaleDateString()}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <EmptyState title="No payout requests" message="Submit a payout request above." />
+          )}
+        </section>
+      ) : null}
+
+      {profileData?.profile.status === 'approved' ? (
+        <section className="studio-section" id="exhibitions">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">Discover</p>
+              <h2>Open exhibitions</h2>
+            </div>
+          </div>
+          {exhibitions.length ? (
+            <div className="exhibition-grid">
+              {exhibitions.map((item) => (
+                <article className="exhibition-card" key={item._id}>
+                  <h3>{item.title}</h3>
+                  <p>{item.venue.city} · {item.exhibitionType}</p>
+                  <p>Deadline: {new Date(item.applicationDeadline).toLocaleDateString()}</p>
+                  <button
+                    className="text-button"
+                    onClick={() => {
+                      setSelectedExhibition(item);
+                      setSelectedArtworks([]);
+                    }}
+                  >
+                    Apply
+                  </button>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <EmptyState title="No open exhibitions" message="Check back soon." />
+          )}
+        </section>
+      ) : null}
+
+      {selectedExhibition ? (
+        <section className="artwork-form">
+          <h2>Apply to {selectedExhibition.title}</h2>
+          {applyError ? <p className="form-error">{applyError}</p> : null}
+          {artworks
+            .filter((artwork) => artwork.status === 'available')
+            .map((artwork) => (
+              <label key={artwork._id}>
+                <input
+                  type="checkbox"
+                  checked={selectedArtworks.includes(artwork._id)}
+                  onChange={(event) =>
+                    setSelectedArtworks(
+                      event.target.checked
+                        ? [...selectedArtworks, artwork._id]
+                        : selectedArtworks.filter((id) => id !== artwork._id),
+                    )
+                  }
+                />
+                {artwork.title}
+              </label>
+            ))}
+          <button
+            className="primary-button"
+            disabled={!selectedArtworks.length}
+            onClick={apply}
+          >
+            Submit application
+          </button>
+        </section>
+      ) : null}
+
+      <section className="studio-section" id="applications">
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">Your applications</p>
+            <h2>Application status</h2>
+          </div>
+        </div>
+        {participations.length ? (
+          <div className="studio-list">
+            {participations.map((item) => (
+              <article className="studio-row" key={item._id}>
+                <div>
+                  <p className="eyebrow">{item.status}</p>
+                  <h3>{item.exhibition?.title}</h3>
+                  <p>{item.artworks?.map((art) => art.title).join(', ')}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <EmptyState
+            title="No applications"
+            message="Apply to an exhibition to see your status here."
+          />
+        )}
+      </section>
     </section>
   );
 }

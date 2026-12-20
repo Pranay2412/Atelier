@@ -9,7 +9,7 @@ export function Navigation() {
   const [open, setOpen] = useState(false);
   const [logoutError, setLogoutError] = useState('');
 
-  const roleLinks = getRoleNavigation(user?.role, user?.verificationStatus);
+  const roleLinks = getRoleNavigation(user?.role);
 
   const handleLogout = async () => {
     setLogoutError('');
@@ -45,36 +45,27 @@ export function Navigation() {
         <NavLink to="/artworks" onClick={() => setOpen(false)}>
           Marketplace
         </NavLink>
-        <NavLink to="/exhibitions" onClick={() => setOpen(false)}>
-          Exhibitions
-        </NavLink>
+        {user?.role !== 'admin' ? (
+          <NavLink to="/exhibitions" onClick={() => setOpen(false)}>
+            Exhibitions
+          </NavLink>
+        ) : null}
         {loading ? (
           <span className="nav-loading" aria-label="Checking account">
             Checking account…
           </span>
         ) : user ? (
           <>
-            {roleLinks.map((link) =>
-              link.disabled ? (
-                <span
-                  className="nav-disabled"
-                  aria-disabled="true"
-                  title="This feature is not available yet"
-                  key={link.label}
-                >
-                  {link.label}
-                </span>
-              ) : (
-                <Link
-                  className={link.to === '/artworks' ? '' : 'nav-action'}
-                  to={link.to}
-                  onClick={() => setOpen(false)}
-                  key={link.label}
-                >
-                  {link.label}
-                </Link>
-              ),
-            )}
+            {roleLinks.map((link) => (
+              <Link
+                className="nav-action"
+                to={link.to}
+                onClick={() => setOpen(false)}
+                key={link.label}
+              >
+                {link.label}
+              </Link>
+            ))}
             <button
               className="logout-button"
               type="button"
@@ -86,10 +77,10 @@ export function Navigation() {
         ) : (
           <>
             <NavLink to="/login" onClick={() => setOpen(false)}>
-              Sign in
+              Login
             </NavLink>
             <Link className="nav-action" to="/register" onClick={() => setOpen(false)}>
-              Join Atelier
+              Register
             </Link>
           </>
         )}

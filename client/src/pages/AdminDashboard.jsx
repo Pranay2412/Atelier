@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ErrorState, LoadingState } from '../components/States.jsx';
 import { apiRequest, formatDate } from '../lib/api.js';
+import { RejectionModal } from '../components/RejectionModal.jsx';
+import { ConfirmationModal } from '../components/ConfirmationModal.jsx';
 
 function ApplicationList({
   role,
@@ -77,10 +79,12 @@ function ApplicationList({
 function ApplicationDetail({ application, onReview, busy, notice }) {
   const [reason, setReason] = useState('');
   const [action, setAction] = useState(null);
+  const [confirmStatus, setConfirmStatus] = useState(null);
 
   useEffect(() => {
     setReason('');
     setAction(null);
+    setConfirmStatus(null);
   }, [application?._id]);
 
   if (!application) {
@@ -95,10 +99,11 @@ function ApplicationDetail({ application, onReview, busy, notice }) {
   const isPending = application.status === 'pending';
 
   const submit = async (status) => {
-    const label = status === 'approved' ? 'approve' : 'reject';
-    if (!window.confirm(`Confirm that you want to ${label} this application?`)) {
-      return;
-    }
+    setConfirmStatus(status);
+  };
+
+  const confirmReview = async () => {
+    const status = confirmStatus;
     setAction(status);
     try {
       await onReview(
@@ -109,6 +114,7 @@ function ApplicationDetail({ application, onReview, busy, notice }) {
       );
     } finally {
       setAction(null);
+      setConfirmStatus(null);
     }
   };
 
@@ -224,6 +230,28 @@ function ApplicationDetail({ application, onReview, busy, notice }) {
       ) : (
         <p className="review-complete">This application has already been reviewed.</p>
       )}
+
+      <ConfirmationModal
+        open={Boolean(confirmStatus)}
+        title={
+          confirmStatus === 'approved'
+            ? 'Approve application?'
+            : 'Reject application?'
+        }
+        description={
+          confirmStatus === 'approved'
+            ? 'This will approve the applicant profile.'
+            : 'This will reject the applicant profile.'
+        }
+        confirmLabel={
+          confirmStatus === 'approved'
+            ? 'Approve application'
+            : 'Reject application'
+        }
+        danger={confirmStatus === 'rejected'}
+        onCancel={() => setConfirmStatus(null)}
+        onConfirm={confirmReview}
+      />
     </aside>
   );
 }
@@ -243,6 +271,8 @@ export function AdminDashboard() {
   const [transactionStats, setTransactionStats] = useState(null);
   const [transactions, setTransactions] = useState([]);
   const [payouts, setPayouts] = useState([]);
+  const [payoutRejectionTarget, setPayoutRejectionTarget] = useState(null);
+  const [payoutConfirmation, setPayoutConfirmation] = useState(null);
 
   const load = async () => {
     setLoading(true);
@@ -328,12 +358,18 @@ export function AdminDashboard() {
   };
 
   const reviewPayout = async (payout, status) => {
-    if (!window.confirm(`Confirm payout ${status}?`)) return;
-    let rejectionReason;
     if (status === 'rejected') {
-      rejectionReason = window.prompt('Rejection reason');
-      if (!rejectionReason?.trim()) return;
+      setPayoutRejectionTarget(payout);
+      return;
     }
+    setPayoutConfirmation({ payout, status });
+  };
+
+  const submitPayoutReview = async (
+    payout,
+    status,
+    rejectionReason,
+  ) => {
     try {
       await apiRequest(`/admin/payouts/${payout._id}`, {
         method: 'PATCH',
@@ -439,6 +475,37 @@ export function AdminDashboard() {
             onSelect={selectApplication}
           />
         </div>
+
+        <RejectionModal
+          open={Boolean(payoutRejectionTarget)}
+          title="Reject payout"
+          description="Provide a clear reason for rejecting this payout."
+          confirmLabel="Reject payout"
+          onCancel={() => setPayoutRejectionTarget(null)}
+          onConfirm={async (reason) => {
+            await submitPayoutReview(
+              payoutRejectionTarget,
+              'rejected',
+              reason,
+            );
+            setPayoutRejectionTarget(null);
+          }}
+        />
+
+        <ConfirmationModal
+          open={Boolean(payoutConfirmation)}
+          title={`Confirm payout ${payoutConfirmation?.status}?`}
+          description="This updates the simulated payout status."
+          confirmLabel={`Set ${payoutConfirmation?.status}`}
+          onCancel={() => setPayoutConfirmation(null)}
+          onConfirm={async () => {
+            await submitPayoutReview(
+              payoutConfirmation.payout,
+              payoutConfirmation.status,
+            );
+            setPayoutConfirmation(null);
+          }}
+        />
         {detailLoading ? (
           <LoadingState label="Loading application" />
         ) : (

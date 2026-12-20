@@ -4,6 +4,8 @@ import { VerificationStatusCard } from '../components/VerificationStatusCard.jsx
 import { useAuth } from '../context/AuthContext.jsx';
 import { apiRequest } from '../lib/api.js';
 import { ExhibitionForm } from '../components/ExhibitionForm.jsx';
+import { ConfirmationModal } from '../components/ConfirmationModal.jsx';
+import { RejectionModal } from '../components/RejectionModal.jsx';
 
 export function EventListerDashboard() {
   const { user } = useAuth();
@@ -14,6 +16,8 @@ export function EventListerDashboard() {
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState(null);
   const [applications, setApplications] = useState([]);
+  const [confirmation, setConfirmation] = useState(null);
+  const [rejectionTarget, setRejectionTarget] = useState(null);
 
   const load = () => {
     setLoading(true);
@@ -68,24 +72,30 @@ export function EventListerDashboard() {
     load();
   };
 
-  const review = async (application, status) => {
-    if (!window.confirm(`Confirm ${status === 'approved' ? 'acceptance' : 'rejection'}?`)) return;
-    let rejectionReason;
-    if (status === 'rejected') {
-      rejectionReason = window.prompt('Rejection reason');
-      if (!rejectionReason?.trim()) return;
+  const review = async (application, status, rejectionReason) => {
+    try {
+      await apiRequest(
+        `/exhibitions/${application.exhibition}/participations/${application._id}`,
+        {
+          method: 'PATCH',
+          body: JSON.stringify({
+            status,
+            rejectionReason,
+          }),
+        },
+      );
+      load();
+    } catch (requestError) {
+      setError(requestError.message);
     }
-    await apiRequest(
-      `/exhibitions/${application.exhibition}/participations/${application._id}`,
-      {
-        method: 'PATCH',
-        body: JSON.stringify({
-          status,
-          rejectionReason,
-        }),
-      },
-    );
-    load();
+  };
+
+  const requestReview = (application, status) => {
+    if (status === 'rejected') {
+      setRejectionTarget(application);
+      return;
+    }
+    setConfirmation({ application, status });
   };
 
   return (
@@ -169,9 +179,32 @@ export function EventListerDashboard() {
       {profile.status === 'approved' ? (
         <section className="studio-section" id="applications">
           <div className="section-heading"><div><p className="eyebrow">Applications</p><h2>Review artist applications</h2></div><span className="count-badge">{applications.filter((item) => item.status === 'pending').length} pending · {applications.length} total</span></div>
-          {applications.length ? <div className="studio-list">{applications.map((item) => <article className="studio-row" key={item._id}><div><p className="eyebrow">{item.status}</p><h3>{item.artist?.name}</h3><p>{item.exhibitionTitle} · {item.artworks?.map((art) => art.title).join(', ')}</p>{item.artist?.email ? <p>{item.artist.email}</p> : null}{item.artistProfile?.portfolioUrl ? <a href={item.artistProfile.portfolioUrl} target="_blank" rel="noreferrer">View portfolio</a> : null}<div className="application-thumbs">{item.artworks?.map((art) => art.images?.[0]?.url ? <img src={art.images[0].url} alt={art.title} key={art._id} /> : null)}</div></div>{item.status === 'pending' ? <div><button className="text-button" onClick={() => review(item, 'approved')}>Accept</button><button className="reject-button" onClick={() => review(item, 'rejected')}>Reject</button></div> : null}</article>)}</div> : <EmptyState title="No applications" message="Applications for your exhibitions will appear here." />}
+          {applications.length ? <div className="studio-list">{applications.map((item) => <article className="studio-row" key={item._id}><div><p className="eyebrow">{item.status}</p><h3>{item.artist?.name}</h3><p>{item.exhibitionTitle} · {item.artworks?.map((art) => art.title).join(', ')}</p>{item.artist?.email ? <p>{item.artist.email}</p> : null}{item.artistProfile?.portfolioUrl ? <a href={item.artistProfile.portfolioUrl} target="_blank" rel="noreferrer">View portfolio</a> : null}<div className="application-thumbs">{item.artworks?.map((art) => art.images?.[0]?.url ? <img src={art.images[0].url} alt={art.title} key={art._id} /> : null)}</div></div>{item.status === 'pending' ? <div><button className="text-button" onClick={() => requestReview(item, 'approved')}>Accept</button><button className="reject-button" onClick={() => requestReview(item, 'rejected')}>Reject</button></div> : null}</article>)}</div> : <EmptyState title="No applications" message="Applications for your exhibitions will appear here." />}
         </section>
       ) : null}
+
+      <ConfirmationModal
+        open={Boolean(confirmation)}
+        title="Accept application?"
+        description="This will mark the artist application as accepted."
+        confirmLabel="Accept application"
+        onCancel={() => setConfirmation(null)}
+        onConfirm={async () => {
+          await review(
+            confirmation.application,
+            confirmation.status,
+          );
+          setConfirmation(null);
+        }}
+      />
+      <RejectionModal
+        open={Boolean(rejectionTarget)}
+        onCancel={() => setRejectionTarget(null)}
+        onConfirm={async (reason) => {
+          await review(rejectionTarget, 'rejected', reason);
+          setRejectionTarget(null);
+        }}
+      />
     </section>
   );
 }

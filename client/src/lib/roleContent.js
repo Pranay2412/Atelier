@@ -5,38 +5,12 @@ export const ROLE_LABELS = {
   admin: 'Administrator',
 };
 
-export function getRoleNavigation(role, verificationStatus) {
-  const approved = verificationStatus === 'approved';
-
+export function getRoleNavigation(role) {
   const links = {
-    customer: [
-      { label: 'My Account', to: '/dashboard' },
-      { label: 'Browse Marketplace', to: '/artworks' },
-      { label: 'Browse Exhibitions', to: '/exhibitions' },
-    ],
-    artist: [
-      { label: 'Artist Dashboard', to: '/artist/dashboard' },
-      {
-        label: 'Manage Artworks',
-        to: approved ? '/artist/dashboard#artworks' : null,
-        disabled: !approved,
-      },
-      { label: 'Discover Exhibitions', to: '/artist/dashboard#exhibitions' },
-      {
-        label: 'My Applications',
-        to: '/artist/dashboard#verification',
-      },
-    ],
-    event_lister: [
-      { label: 'Event Lister Dashboard', to: '/event-lister/dashboard' },
-      { label: 'Manage Exhibitions', to: '/event-lister/dashboard#exhibitions' },
-      { label: 'Review Applications', to: '/event-lister/dashboard#applications' },
-    ],
-    admin: [
-      { label: 'Admin Dashboard', to: '/admin' },
-      { label: 'Manage Verifications', to: '/admin' },
-      { label: 'Marketplace', to: '/artworks' },
-    ],
+    customer: [{ label: 'Dashboard', to: '/dashboard' }],
+    artist: [{ label: 'Dashboard', to: '/artist/dashboard' }],
+    event_lister: [{ label: 'Dashboard', to: '/event-lister/dashboard' }],
+    admin: [{ label: 'Dashboard', to: '/admin' }],
   };
 
   return links[role] || [];
@@ -99,7 +73,7 @@ export function getRoleHomeContent(user) {
         },
         {
           label: 'My Applications',
-          to: '/artist/dashboard#verification',
+          to: '/artist/dashboard#applications',
         },
       ],
     },
